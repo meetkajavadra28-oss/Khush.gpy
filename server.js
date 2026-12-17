@@ -88,7 +88,7 @@ app.post("/api/chat", rateLimit, async (req, res) => {
       "Content-Type": "application/json",
       "x-goog-api-key": GEMINI_API_KEY,
       "Api-Revision": "2026-05-20"
-  }
+  },
       body: JSON.stringify({
         model: GEMINI_MODEL,
         input: `${instructions}\n\nConversation:\n${transcript}\n\nReply to the latest Student message as KhushGPT.`
