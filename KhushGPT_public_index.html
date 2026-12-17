@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>KhushGPT 6.0 — AI Conversational Learning Assistant</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141e37;--panel2:#1c2a4b;--text:#f2f5ff;--muted:#adbad8;--line:#2d3c62;--accent:#7fa0ff}
+body.light{color-scheme:light;--bg:#edf1ff;--panel:#fff;--panel2:#eef2ff;--text:#19213a;--muted:#596783;--line:#d4ddf1;--accent:#496fe0}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#1c2b55 0,var(--bg) 60%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+.wrap{max-width:1050px;margin:auto;padding:16px 12px 25px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:11px;padding:5px 2px 15px}.logo{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#668cff,#b18cff);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 25px #617cff44}h1{font-size:22px;line-height:1.1;margin:0}.sub{color:var(--muted);font-size:12px;margin-top:4px}.tools{margin-left:auto;display:flex;gap:6px}.tool{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:10px;padding:8px 10px}
+.layout{display:grid;grid-template-columns:1fr;gap:12px;flex:1}.side{display:flex;gap:7px;overflow:auto;padding-bottom:2px}.side button,.chip{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 12px;font-size:12px}.side button.active{background:#354b85;border-color:#7897f5;color:white}
+.notice{border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:9px 12px;color:var(--muted);font-size:12px;margin-bottom:11px}
+.chat{height:55vh;min-height:340px;overflow:auto;background:#0e162b88;border:1px solid var(--line);border-radius:19px;padding:13px}.msg{display:flex;gap:8px;margin:11px 0;align-items:flex-start}.msg.user{justify-content:flex-end}.avatar{width:28px;height:28px;border-radius:9px;background:#26365e;display:grid;place-items:center;flex:none;font-size:12px}.user .avatar{order:2;background:#51418b}.bubble{max-width:min(86%,720px);padding:10px 13px;border-radius:15px;white-space:pre-wrap;overflow-wrap:anywhere}.bot .bubble{background:var(--panel2);border:1px solid var(--line);border-top-left-radius:5px}.user .bubble{background:linear-gradient(135deg,#536fd2,#765ac4);color:white;border-top-right-radius:5px}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.quick button{border:1px solid var(--line);background:var(--panel);color:var(--text);border-radius:999px;padding:8px 11px;font-size:12px}
+form{display:flex;gap:8px;margin-top:8px}input{flex:1;min-width:0;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:13px;padding:13px;font:inherit;outline:none}input:focus{border-color:var(--accent)}.send{border:0;border-radius:13px;padding:0 17px;background:linear-gradient(135deg,#668cff,#9875ec);color:white;font-weight:700}
+.panel{display:none;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:13px;margin-top:10px}.panel.show{display:block}.panel h3{margin:0 0 8px;font-size:15px}.panel p{margin:5px 0;color:var(--muted);font-size:13px}.quiz-options{display:grid;gap:7px;margin-top:10px}.quiz-options button{text-align:left;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px;border-radius:10px}
+footer{text-align:center;color:var(--muted);font-size:11px;padding-top:12px}
+@media(min-width:800px){.wrap{padding:22px}.layout{grid-template-columns:210px 1fr}.side{flex-direction:column;overflow:visible}.side button{text-align:left;border-radius:11px}.chat{height:64vh}.notice{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="logo">✦</div><div><h1>KhushGPT <span style="color:var(--accent)">6.0</span></h1><div class="sub">AI-powered learning assistant · Natural conversations</div></div><div class="tools"><button class="tool" id="theme" title="Switch theme">☀️</button><button class="tool" id="export" title="Export chat">⇩</button><button class="tool" id="clear" title="Clear chat">⌫</button></div></header>
+<div class="notice"><b>KhushGPT 6.0:</b> AI-powered conversational assistant · Natural language understanding · Follow-up context · Step-by-step study help. Requires the secure backend and an API key to enable AI chat; quizzes and interface features remain available without it.<div id="aiStatus" style="margin-top:6px;color:var(--muted)">AI status: checking connection…</div></div>
+<div class="layout">
+<nav class="side" aria-label="Topics">
+<button class="active" data-topic="all">✨ All topics</button><button data-topic="science">🔬 Science</button><button data-topic="maths">🧮 Maths</button><button data-topic="history">🏛 History</button><button data-topic="geography">🌍 Geography</button><button data-topic="technology">💻 Technology</button><button data-topic="space">🚀 Space</button><button data-topic="sports">🏅 Sports</button><button data-topic="gk">🧠 General knowledge</button>
+</nav>
+<section>
+<main class="chat" id="chat" aria-live="polite"></main>
+<div class="quick">
+<button data-q="Give me a general knowledge question">🧠 GK question</button><button data-q="Start a science quiz">🔬 Science quiz</button><button data-q="Start a history quiz">🏛 History quiz</button><button data-q="Start a geography quiz">🌍 Geography quiz</button><button data-q="What is the capital of Japan?">🇯🇵 Capitals</button><button data-q="calculate (125*8)/4">🧮 Calculator</button>
+</div>
+<div class="quick"><button type="button" id="webSearch" aria-pressed="false">🌐 Search web: OFF</button><span class="sub" id="searchHint">Turn this on to search live Wikipedia results.</span></div><form id="form"><input id="input" autocomplete="off" placeholder="Ask about anything..." aria-label="Your message"><button class="send" type="submit">Send ➤</button></form><div class="panel" id="webResults" aria-live="polite"><h3>🌐 Web search results</h3><div id="webResultList"></div></div>
+<div class="panel" id="quizPanel"><h3 id="quizTitle">Quiz</h3><p id="quizQuestion"></p><div class="quiz-options" id="quizOptions"></div><p id="quizFeedback"></p></div>
+</section>
+</div>
+<footer>KhushGPT 6.0 · AI-powered conversational assistant · Built for learning</footer>
+</div>
+<script>
+const chat=document.getElementById('chat'),input=document.getElementById('input'),STORE='khushgpt_v4_chat';
+let currentTopic='all',quizState=null,webMode=false,lastUserQuestion='',lastBotAnswer='';
+let aiBusy=false;
+async function checkAI(){
+ const el=document.getElementById('aiStatus');
+ try{
+  const r=await fetch('/api/health');
+  const d=await r.json();
+  el.textContent=d.configured?'AI status: connected ✓':'AI status: backend is running, but API key is not configured.';
+  el.style.color=d.configured?'#55c98a':'var(--muted)';
+ }catch(e){
+  el.textContent='AI status: not connected. Deploy/run the backend to enable AI chat.';
+  el.style.color='var(--muted)';
+ }
+}
+checkAI();
+
+function addMessage(text,who,save=true){let row=document.createElement('div');row.className='msg '+who;let av=document.createElement('div');av.className='avatar';av.textContent=who==='bot'?'✦':'You';let b=document.createElement('div');b.className='bubble';b.textContent=text;row.append(av,b);chat.append(row);chat.scrollTop=chat.scrollHeight;if(save)persist()}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify([...chat.querySelectorAll('.msg')].map(x=>({who:x.classList.contains('user')?'user':'bot',text:x.querySelector('.bubble').textContent})).slice(-100)))}catch(e){}}
+function restore(){let a=[];try{a=JSON.parse(localStorage.getItem(STORE)||'[]')}catch(e){}if(a.length)a.forEach(m=>addMessage(m.text,m.who,false));else addMessage("Welcome to KhushGPT 6.0! 👋\n\nI can chat about many topics, understand follow-up questions, and help with maths, physics, chemistry, JEE preparation, coding and general knowledge.\n\nConnect the secure AI backend to enable full AI conversations. You can also use quizzes and the Wikipedia search feature.",'bot')}
+const KB=[
+{c:'science',k:['gravity'],a:'Gravity is the attractive interaction between objects with mass. Near Earth, freely falling objects accelerate at about 9.8 m/s² when air resistance is ignored.'},
+{c:'science',k:['kinetic theory'],a:'Kinetic theory describes gases as many tiny particles in constant random motion. Their collisions with container walls create pressure. For an ideal gas, average translational kinetic energy per molecule is (3/2)kT.'},
+{c:'science',k:['isothermal'],a:'An isothermal process occurs at constant temperature. For a fixed amount of ideal gas, PV = constant.'},
+{c:'science',k:['adiabatic'],a:'An adiabatic process has no heat transfer (Q = 0). For a reversible ideal-gas process, PVᵞ = constant, where γ = Cp/Cv.'},
+{c:'science',k:['mayer'],a:'Mayer’s relation for an ideal gas is Cp − Cv = R on a molar basis.'},
+{c:'science',k:['newton','second law'],a:'Newton’s second law states that net force equals the rate of change of momentum. For constant mass, F = ma.'},
+{c:'science',k:['photosynthesis'],a:'Photosynthesis uses light energy to convert carbon dioxide and water into energy-rich sugars. Oxygen is released in the common plant process.'},
+{c:'science',k:['ohm law','ohms law'],a:'Ohm’s law is V = IR for an ohmic conductor under constant physical conditions.'},
+{c:'science',k:['momentum'],a:'Linear momentum is p = mv. The total momentum of an isolated system remains constant.'},
+{c:'science',k:['work energy theorem'],a:'The work–energy theorem states that net work equals the change in kinetic energy: Wnet = ΔK.'},
+{c:'maths',k:['pythagorean theorem','pythagoras theorem'],a:'The Pythagorean theorem says that in a right triangle, a² + b² = c², where c is the hypotenuse.'},
+{c:'maths',k:['quadratic'],a:'For ax² + bx + c = 0, the quadratic formula is x = (−b ± √(b² − 4ac))/(2a), provided a ≠ 0.'},
+{c:'maths',k:['derivative'],a:'A derivative measures the instantaneous rate of change. For example, d(xⁿ)/dx = nxⁿ⁻¹.'},
+{c:'maths',k:['integral'],a:'Integration is the reverse process of differentiation in many contexts. For n ≠ −1, ∫xⁿ dx = xⁿ⁺¹/(n+1) + C.'},
+{c:'history',k:['world war 2','second world war','ww2'],a:'World War II was a global conflict from 1939 to 1945 involving the Allied and Axis powers. It reshaped international politics and led to the creation of the United Nations.'},
+{c:'history',k:['french revolution'],a:'The French Revolution began in 1789. Causes included social inequality, financial crisis, food shortages and challenges to absolute monarchy.'},
+{c:'history',k:['independence of india','india independence'],a:'India became independent from British rule on 15 August 1947.'},
+{c:'history',k:['mahatma gandhi','gandhi'],a:'Mahatma Gandhi was a major leader of India’s independence movement, known for advocating non-violent resistance and civil disobedience.'},
+{c:'geography',k:['capital of india'],a:'The capital of India is New Delhi.'},
+{c:'geography',k:['capital of japan'],a:'The capital of Japan is Tokyo.'},
+{c:'geography',k:['capital of france'],a:'The capital of France is Paris.'},
+{c:'geography',k:['largest ocean'],a:'The Pacific Ocean is the largest and deepest ocean on Earth.'},
+{c:'geography',k:['highest mountain','mount everest'],a:'Mount Everest, in the Himalayas on the Nepal–China border, is Earth’s highest mountain above sea level.'},
+{c:'geography',k:['largest continent'],a:'Asia is the largest continent by area and population.'},
+{c:'technology',k:['artificial intelligence','what is ai'],a:'Artificial intelligence is the field of building computer systems that perform tasks such as recognizing patterns, understanding language, making predictions and generating content.'},
+{c:'technology',k:['machine learning'],a:'Machine learning is a branch of AI in which systems learn patterns from data rather than relying only on hand-written rules.'},
+{c:'technology',k:['neural network'],a:'A neural network is a computational model made of connected numerical units. Training adjusts its weights to learn patterns from examples.'},
+{c:'technology',k:['internet'],a:'The internet is a global network of interconnected computer networks that communicate using shared protocols.'},
+{c:'technology',k:['python'],a:'Python is a general-purpose programming language used in automation, web development, data analysis, science and machine learning.'},
+{c:'space',k:['solar system'],a:'The Solar System contains the Sun and objects gravitationally bound to it, including eight planets, dwarf planets, moons, asteroids and comets.'},
+{c:'space',k:['speed of light','light speed'],a:'The speed of light in vacuum is exactly 299,792,458 metres per second, approximately 3 × 10⁸ m/s.'},
+{c:'space',k:['black hole'],a:'A black hole is a region of spacetime where gravity is so strong that nothing, including light, can escape from inside its event horizon.'},
+{c:'space',k:['nearest star'],a:'The nearest star to Earth after the Sun is Proxima Centauri, part of the Alpha Centauri star system.'},
+{c:'sports',k:['football world cup'],a:'The FIFA World Cup is an international football tournament held every four years. National teams compete for the championship.'},
+{c:'sports',k:['olympics'],a:'The Olympic Games are an international multi-sport event held in Summer and Winter editions.'},
+{c:'gk',k:['national animal of india'],a:'The national animal of India is the Bengal tiger.'},
+{c:'gk',k:['national bird of india'],a:'The national bird of India is the Indian peacock.'},
+{c:'gk',k:['currency of japan'],a:'The currency of Japan is the yen.'},
+{c:'gk',k:['largest planet'],a:'Jupiter is the largest planet in our Solar System.'},
+{c:'gk',k:['how many planets'],a:'There are eight recognized planets in our Solar System.'},
+{c:'gk',k:['human body','largest organ'],a:'The skin is the largest organ of the human body by surface area.'},
+{c:'gk',k:['chemical symbol of gold'],a:'The chemical symbol for gold is Au.'},
+{c:'gk',k:['boiling point of water'],a:'At standard atmospheric pressure, pure water boils at 100°C (212°F).'},
+{c:'science',k:['states of matter','state of matter'],a:'The common states of matter are solid, liquid, gas and plasma. Other states also exist under special conditions.'},
+{c:'science',k:['atom'],a:'An atom is the smallest unit of an element that retains that element’s chemical properties. It contains a nucleus of protons and neutrons, with electrons around it.'},
+{c:'science',k:['proton'],a:'A proton is a positively charged subatomic particle found in an atomic nucleus.'},
+{c:'science',k:['neutron'],a:'A neutron is a subatomic particle with no electric charge, usually found in an atomic nucleus.'},
+{c:'science',k:['electron'],a:'An electron is a negatively charged subatomic particle found in the region around an atom’s nucleus.'},
+{c:'science',k:['periodic table'],a:'The periodic table organizes chemical elements by increasing atomic number and recurring chemical properties.'},
+{c:'science',k:['chemical formula of water','formula of water'],a:'The chemical formula of water is H₂O: each molecule contains two hydrogen atoms and one oxygen atom.'},
+{c:'science',k:['human heart','heart pump'],a:'The human heart is a muscular organ that pumps blood through the lungs and the rest of the body.'},
+{c:'science',k:['red blood cells'],a:'Red blood cells carry oxygen using haemoglobin, a protein that contains iron.'},
+{c:'science',k:['dna'],a:'DNA (deoxyribonucleic acid) carries genetic information used in the development, functioning and reproduction of living organisms.'},
+{c:'science',k:['evaporation'],a:'Evaporation is the change from liquid to gas at the surface of a liquid. It can happen below the boiling point.'},
+{c:'science',k:['condensation'],a:'Condensation is the change of a gas or vapour into a liquid, often when it cools.'},
+{c:'science',k:['boiling point'],a:'The boiling point depends on pressure. Pure water boils at 100°C at standard atmospheric pressure.'},
+{c:'science',k:['sound travel','speed of sound'],a:'Sound needs a medium to travel. Its speed depends on the medium and conditions; it is about 343 m/s in air at 20°C.'},
+{c:'science',k:['renewable energy'],a:'Renewable energy comes from sources that are naturally replenished, such as sunlight, wind, flowing water and geothermal heat.'},
+{c:'science',k:['ecosystem'],a:'An ecosystem is a community of living organisms interacting with each other and with their non-living environment.'},
+{c:'science',k:['food chain'],a:'A food chain shows how energy and nutrients pass from one organism to another through feeding relationships.'},
+{c:'science',k:['vaccines','vaccine'],a:'Vaccines train the immune system to recognize a pathogen or part of it, helping the body respond more effectively in the future.'},
+{c:'maths',k:['prime number'],a:'A prime number is a whole number greater than 1 with exactly two positive factors: 1 and itself. Examples include 2, 3, 5 and 7.'},
+{c:'maths',k:['even number'],a:'An even integer is divisible by 2 with no remainder. Examples are 0, 2, 4 and 6.'},
+{c:'maths',k:['odd number'],a:'An odd integer leaves a remainder of 1 when divided by 2. Examples are 1, 3, 5 and 7.'},
+{c:'maths',k:['area of circle'],a:'The area of a circle is A = πr², where r is its radius.'},
+{c:'maths',k:['circumference'],a:'The circumference of a circle is C = 2πr or equivalently C = πd, where r is radius and d is diameter.'},
+{c:'maths',k:['area of triangle'],a:'The area of a triangle is A = ½ × base × perpendicular height.'},
+{c:'maths',k:['percentage'],a:'To find a percentage, divide the part by the whole and multiply by 100. For example, 25 out of 100 is 25%.'},
+{c:'maths',k:['mean median mode'],a:'Mean is the sum divided by the number of values. Median is the middle value after sorting. Mode is the most frequent value.'},
+{c:'maths',k:['probability'],a:'For equally likely outcomes, probability = number of favourable outcomes ÷ total number of possible outcomes. It ranges from 0 to 1.'},
+{c:'history',k:['united nations','what is the un'],a:'The United Nations is an international organization founded in 1945 to promote peace, cooperation and international relations.'},
+{c:'history',k:['taj mahal'],a:'The Taj Mahal in Agra, India, was commissioned by Mughal emperor Shah Jahan in memory of Mumtaz Mahal. Construction began in the 17th century.'},
+{c:'history',k:['ashoka'],a:'Ashoka was a Mauryan emperor in ancient India. After the Kalinga War, he became known for supporting dhamma and spreading Buddhist teachings.'},
+{c:'history',k:['indus valley civilization'],a:'The Indus Valley Civilization was an ancient urban civilization in parts of present-day Pakistan and northwestern India, known for planned cities such as Harappa and Mohenjo-daro.'},
+{c:'history',k:['alexander the great'],a:'Alexander the Great was king of Macedon and built a vast empire across parts of Europe, Asia and northeast Africa in the 4th century BCE.'},
+{c:'history',k:['first world war','world war 1','ww1'],a:'World War I lasted from 1914 to 1918. It involved many major powers and reshaped political boundaries across the world.'},
+{c:'history',k:['renaissance'],a:'The Renaissance was a period of renewed interest in art, science, literature and classical learning that began in Europe, especially in Italy.'},
+{c:'geography',k:['number of continents','how many continents'],a:'A commonly taught model has seven continents: Asia, Africa, North America, South America, Antarctica, Europe and Australia.'},
+{c:'geography',k:['longest river'],a:'The Nile and Amazon are both commonly discussed as contenders for the world’s longest river; rankings vary depending on how river sources and lengths are measured.'},
+{c:'geography',k:['largest country'],a:'Russia is the world’s largest country by land area.'},
+{c:'geography',k:['smallest country'],a:'Vatican City is the world’s smallest independent country by area.'},
+{c:'geography',k:['sahara desert'],a:'The Sahara is the largest hot desert in the world. It stretches across much of North Africa.'},
+{c:'geography',k:['equator'],a:'The Equator is an imaginary line at 0° latitude that divides Earth into the Northern and Southern Hemispheres.'},
+{c:'geography',k:['earth rotation'],a:'Earth rotates eastward on its axis. One rotation relative to distant stars takes about 23 hours and 56 minutes; the average solar day is 24 hours.'},
+{c:'geography',k:['earth revolution'],a:'Earth revolves around the Sun once in about 365.24 days. This is why calendars use leap years to stay aligned with the seasons.'},
+{c:'geography',k:['monsoon'],a:'A monsoon is a seasonal change in wind patterns that often brings a marked rainy season. The South Asian summer monsoon is important to India’s rainfall.'},
+{c:'geography',k:['capital of gujarat'],a:'The capital of Gujarat is Gandhinagar.'},
+{c:'geography',k:['capital of usa','capital of united states'],a:'The capital of the United States is Washington, D.C.'},
+{c:'geography',k:['capital of china'],a:'The capital of China is Beijing.'},
+{c:'geography',k:['capital of russia'],a:'The capital of Russia is Moscow.'},
+{c:'geography',k:['capital of brazil'],a:'The capital of Brazil is Brasília.'},
+{c:'geography',k:['capital of canada'],a:'The capital of Canada is Ottawa.'},
+{c:'technology',k:['what is html','html'],a:'HTML (HyperText Markup Language) is the standard markup language used to structure content on web pages.'},
+{c:'technology',k:['what is css','css'],a:'CSS (Cascading Style Sheets) describes how web pages look, including colours, spacing, layout and fonts.'},
+{c:'technology',k:['what is javascript','javascript'],a:'JavaScript is a programming language commonly used to add interactive behaviour to websites and also used on servers and in apps.'},
+{c:'technology',k:['what is an algorithm','algorithm'],a:'An algorithm is a finite, ordered set of steps for solving a problem or completing a task.'},
+{c:'technology',k:['what is a database','database'],a:'A database is an organized collection of information that can be stored, searched, updated and managed.'},
+{c:'technology',k:['what is cloud computing','cloud computing'],a:'Cloud computing provides computing resources such as storage, servers and software over a network, usually the internet.'},
+{c:'space',k:['first person on the moon','who walked on the moon'],a:'Neil Armstrong became the first person to walk on the Moon during NASA’s Apollo 11 mission in July 1969.'},
+{c:'space',k:['first woman in space'],a:'Valentina Tereshkova, a Soviet cosmonaut, became the first woman in space in 1963.'},
+{c:'space',k:['planet with rings'],a:'All four giant planets have ring systems, but Saturn is especially famous for its bright and extensive rings.'},
+{c:'space',k:['red planet'],a:'Mars is called the Red Planet because iron minerals in its surface dust have oxidized, giving it a reddish appearance.'},
+{c:'space',k:['moon of earth','earth moon'],a:'Earth has one natural moon. It influences ocean tides and takes about 27.3 days to orbit Earth relative to distant stars.'},
+{c:'sports',k:['how many players in football','football team players'],a:'A standard association football team has 11 players on the field, including the goalkeeper.'},
+{c:'sports',k:['how many players in cricket'],a:'A cricket team has 11 players on the field.'},
+{c:'sports',k:['badminton'],a:'Badminton is a racket sport in which players hit a shuttlecock over a net. It can be played in singles or doubles.'},
+{c:'sports',k:['chess'],a:'Chess is a strategy board game played by two players on an 8×8 board. The objective is to checkmate the opponent’s king.'},
+{c:'gk',k:['national flower of india'],a:'The national flower of India is the lotus.'},
+{c:'gk',k:['national anthem of india'],a:'India’s national anthem is “Jana Gana Mana”, written by Rabindranath Tagore.'},
+{c:'gk',k:['national song of india'],a:'India’s national song is “Vande Mataram”, written by Bankim Chandra Chatterjee.'},
+{c:'gk',k:['who wrote ramayana'],a:'The Sanskrit Ramayana is traditionally attributed to the sage Valmiki.'},
+{c:'gk',k:['who wrote mahabharata'],a:'The Mahabharata is traditionally attributed to the sage Vyasa.'},
+{c:'gk',k:['who invented telephone'],a:'Alexander Graham Bell is widely credited with patenting and developing an early practical telephone.'},
+{c:'gk',k:['who invented zero'],a:'The history of zero developed over time in several cultures. Indian mathematicians made crucial contributions to using zero as a number and in place-value notation.'},
+{c:'gk',k:['how many bones in adult human'],a:'A typical adult human skeleton has 206 bones, though natural variation exists.'},
+{c:'gk',k:['how many teeth adult'],a:'Most adults have up to 32 permanent teeth, including four wisdom teeth.'},
+{c:'gk',k:['fastest land animal'],a:'The cheetah is the fastest land animal over short distances.'},
+{c:'gk',k:['largest mammal'],a:'The blue whale is the largest known animal and the largest mammal.'},
+{c:'gk',k:['tallest animal'],a:'The giraffe is the tallest living land animal.'},
+{c:'gk',k:['national sport of india'],a:'India does not officially declare a national sport. Hockey is often mistakenly described as one.'},
+{c:'gk',k:['currency of india'],a:'The currency of India is the Indian rupee, abbreviated INR and symbolized ₹.'},
+{c:'gk',k:['currency of usa'],a:'The currency of the United States is the US dollar, abbreviated USD and symbolized $. '},
+{c:'gk',k:['who is known as missile man of india'],a:'A. P. J. Abdul Kalam is popularly known as the Missile Man of India for his contributions to India’s missile and space programmes.'},
+{c:'gk',k:['who was the first president of india'],a:'Dr. Rajendra Prasad was the first President of India.'},
+{c:'gk',k:['who was the first prime minister of india'],a:'Jawaharlal Nehru was the first Prime Minister of independent India.'},
+{c:'gk',k:['which is the largest democracy'],a:'India is widely described as the world’s largest democracy by population.'},
+{c:'gk',k:['what is the full form of isro'],a:'ISRO stands for Indian Space Research Organisation.'},
+{c:'gk',k:['what is the full form of nasa'],a:'NASA stands for National Aeronautics and Space Administration.'}
+
+];
+const QUIZZES={
+gk:[
+['What is the capital of Australia?',['Sydney','Canberra','Melbourne'],1,'Canberra is the capital of Australia.'],
+['Which is the largest planet in our Solar System?',['Earth','Saturn','Jupiter'],2,'Jupiter is the largest planet.'],
+['What is the chemical symbol for gold?',['Ag','Au','Fe'],1,'Au comes from the Latin name aurum.'],
+['Which ocean is the largest?',['Atlantic','Indian','Pacific'],2,'The Pacific Ocean is the largest.']],
+science:[
+['What is the SI unit of force?',['Joule','Newton','Watt'],1,'Force is measured in newtons (N).'],
+['What is the approximate acceleration due to gravity near Earth?',['9.8 m/s²','3 m/s²','15 m/s²'],0,'It is approximately 9.8 m/s².'],
+['Which gas do plants absorb for photosynthesis?',['Oxygen','Carbon dioxide','Nitrogen'],1,'Plants use carbon dioxide in photosynthesis.']],
+history:[
+['In which year did India become independent?',['1942','1947','1950'],1,'India became independent on 15 August 1947.'],
+['The French Revolution began in which year?',['1789','1815','1914'],0,'The French Revolution began in 1789.']],
+geography:[
+['Which is the largest continent?',['Africa','Asia','Europe'],1,'Asia is the largest continent.'],
+['What is the highest mountain above sea level?',['K2','Kangchenjunga','Mount Everest'],2,'Mount Everest is highest above sea level.']],
+technology:[
+['What does CPU stand for?',['Central Processing Unit','Computer Personal Utility','Core Program Unit'],0,'CPU stands for Central Processing Unit.'],
+['Which language is widely used in machine learning?',['HTML','Python','CSS'],1,'Python is widely used in machine learning.']]
+};
+function calc(s){s=s.toLowerCase().replace(/,/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/^(what is|calculate|solve|compute)\s+/,'').replace(/[?=]/g,'').trim();if(!/^[\d\s.+\-*/()%]+$/.test(s)||!/\d/.test(s))return null;let t=s.match(/\d+(?:\.\d+)?|[()+\-*/%]/g);if(!t||t.join('')!==s.replace(/\s/g,''))return null;let i=0;function expr(){let v=term();while(t[i]==='+'||t[i]==='-'){let o=t[i++],r=term();v=o==='+'?v+r:v-r}return v}function term(){let v=factor();while(['*','/','%'].includes(t[i])){let o=t[i++],r=factor();if((o==='/'||o==='%')&&r===0)throw 0;v=o==='*'?v*r:o==='/'?v/r:v%r}return v}function factor(){if(t[i]==='+'){i++;return factor()}if(t[i]==='-'){i++;return-factor()}if(t[i]==='('){i++;let v=expr();if(t[i++]!==')')throw 0;return v}return Number(t[i++])}try{let v=expr();if(i!==t.length||!Number.isFinite(v))return null;return Number.isInteger(v)?''+v:''+Number(v.toFixed(8))}catch(e){return null}}
+function startQuiz(category){let key=category||'gk',qs=QUIZZES[key]||QUIZZES.gk;quizState={category:key,qs,index:0,score:0};showQuiz()}
+function showQuiz(){let p=document.getElementById('quizPanel'),q=quizState.qs[quizState.index];p.classList.add('show');document.getElementById('quizTitle').textContent=quizState.category.toUpperCase()+' QUIZ · '+(quizState.index+1)+'/'+quizState.qs.length;document.getElementById('quizQuestion').textContent=q[0];document.getElementById('quizFeedback').textContent='';let box=document.getElementById('quizOptions');box.innerHTML='';q[1].forEach((v,i)=>{let b=document.createElement('button');b.textContent=(i+1)+'. '+v;b.onclick=()=>chooseAnswer(i);box.append(b)})}
+function chooseAnswer(i){let q=quizState.qs[quizState.index],good=i===q[2];if(good)quizState.score++;document.getElementById('quizFeedback').textContent=(good?'Correct! ✓ ':'Not quite. ')+q[3];document.getElementById('quizOptions').innerHTML='';let b=document.createElement('button');b.textContent=quizState.index+1<quizState.qs.length?'Next question →':'Finish quiz';b.onclick=()=>{quizState.index++;if(quizState.index<quizState.qs.length)showQuiz();else{document.getElementById('quizPanel').classList.remove('show');addMessage('Quiz complete! Your score: '+quizState.score+'/'+quizState.qs.length+'. Type “quiz” to play again.','bot');quizState=null}};document.getElementById('quizOptions').append(b)}
+// KhushGPT reasoning engine: select a supported rule, solve, then verify.
+function solveStudyProblem(question){
+ const raw=question.trim(),t=raw.toLowerCase().replace(/[×]/g,'*').replace(/[÷]/g,'/').replace(/[−]/g,'-');
+ const fmt=n=>Number.isFinite(n)?String(Number(n.toFixed(8))):String(n);
+ const out=(head,steps,answer,check='')=>head+'\n\n'+steps.map((x,i)=>(i+1)+'. '+x).join('\n')+'\n\nFINAL ANSWER: '+answer+(check?'\n\nVERIFICATION: '+check:'');
+ // Linear equation in x: ax + b = c
+ let m=t.match(/(?:solve\s*)?([+-]?\d*\.?\d*)\s*x\s*([+-]\s*\d+(?:\.\d+)?)\s*=\s*([+-]?\d+(?:\.\d+)?)/i);
+ if(m&&!/x\s*\^?\s*2/.test(t)){let a=m[1];a=(!a||a==='+')?1:a==='-'?-1:Number(a);let b=Number(m[2].replace(/\s/g,'')),c=Number(m[3]);if(a!==0){let x=(c-b)/a;return out('MATHS — Linear equation',[`Identify the equation: ${a}x ${b>=0?'+':'−'} ${Math.abs(b)} = ${c}.`,`Move the constant term: ${a}x = ${fmt(c-b)}.`,`Divide both sides by ${a}: x = (${fmt(c-b)})/${a}.`,`Calculate x = ${fmt(x)}.`,`Rule selected: inverse operations preserve equality on both sides.`],`x = ${fmt(x)}`,`Substitution gives ${fmt(a*x+b)} = ${fmt(c)}.`)}}
+ // Quadratic equation ax² + bx + c = 0
+ m=t.match(/([+-]?\d*\.?\d*)\s*x\s*\^?\s*2\s*([+-]\s*\d*\.?\d*)\s*x\s*([+-]\s*\d+(?:\.\d+)?)\s*=\s*0/i);
+ if(m){let cv=v=>{v=v.replace(/\s/g,'');return (!v||v==='+')?1:v==='-'?-1:Number(v)};let a=cv(m[1]),b=cv(m[2]),c=Number(m[3].replace(/\s/g,''));if(a!==0){let D=b*b-4*a*c;if(D<0)return out('MATHS — Quadratic equation',[`Identify a=${a}, b=${b}, c=${c}.`,`Calculate discriminant D=b²−4ac = ${fmt(D)}.`,`Since D<0, the equation has no real roots; use complex numbers for its roots.`],'No real roots',`A negative discriminant means the square root is not real.`);let x1=(-b+Math.sqrt(D))/(2*a),x2=(-b-Math.sqrt(D))/(2*a);return out('MATHS — Quadratic equation',[`Identify a=${a}, b=${b}, c=${c}.`,`Calculate discriminant D=b²−4ac = ${fmt(D)}.`,`Select the quadratic formula x = (−b ± √D)/(2a).`,`Substitute: x = (${fmt(-b)} ± √${fmt(D)})/${fmt(2*a)}.`,`Calculate both roots: ${fmt(x1)} and ${fmt(x2)}.`],`x = ${fmt(x1)} or x = ${fmt(x2)}`,`Substitution into ${a}x² + (${b})x + (${c}) gives approximately zero for both roots.`)}}
+ // Physics: read numerical values in the order named by the question.
+ const nums=(raw.match(/-?\d+(?:\.\d+)?/g)||[]).map(Number);
+ if((/force|newton/.test(t))&&(/mass/.test(t)||/kg/.test(t))&&(/accelerat/.test(t)||/m\/s\^?2|m\/s²/.test(t))&&nums.length>=2){let mass=nums[0],acc=nums[1],F=mass*acc;return out('PHYSICS — Newton’s second law',[`Given: mass m = ${mass} kg; acceleration a = ${acc} m/s².`,`Choose F = ma because net force is related to mass and acceleration.`,`Substitute: F = ${mass} × ${acc}.`,`Calculate: F = ${fmt(F)} N.`],`${fmt(F)} N`,`Unit check: kg·m/s² is a newton (N).`)}
+ if(/kinetic energy|\bke\b/.test(t)&&nums.length>=2){let mass=nums[0],v=nums[1],E=.5*mass*v*v;return out('PHYSICS — Kinetic energy',[`Given: mass m = ${mass} kg; speed v = ${v} m/s.`,`Choose KE = ½mv² because the question asks for energy due to motion.`,`Substitute: KE = ½ × ${mass} × ${v}².`,`Calculate: KE = ${fmt(E)} J.`],`${fmt(E)} J`,`Unit check: kg·m²/s² = joule (J).`)}
+ if(/weight/.test(t)&&/mass|kg/.test(t)&&nums.length>=1){let mass=nums[0],g=nums[1]||9.8,W=mass*g;return out('PHYSICS — Weight',[`Given: mass m = ${mass} kg; gravitational acceleration g = ${g} m/s²${nums.length<2?' (standard near-Earth value assumed)':''}.`,`Choose W = mg because weight is the gravitational force on the object.`,`Substitute: W = ${mass} × ${g} = ${fmt(W)} N.`],`${fmt(W)} N`,`Unit check: kg·m/s² = N.`)}
+ if(/ohm|current/.test(t)&&/voltage|volt/.test(t)&&/resistan|ohm/.test(t)&&nums.length>=2){let V=nums[0],R=nums[1];if(R!==0){let I=V/R;return out('PHYSICS — Ohm’s law',[`Given: voltage V = ${V} V; resistance R = ${R} Ω.`,`Choose V = IR and rearrange to I = V/R.`,`Substitute: I = ${V}/${R} = ${fmt(I)} A.`],`${fmt(I)} A`,`Check: I × R = ${fmt(I*R)} V, matching the given voltage.`)}}
+ if(/speed|velocity/.test(t)&&/distance/.test(t)&&/time/.test(t)&&nums.length>=2&&nums[1]!==0){let d=nums[0],time=nums[1],v=d/time;return out('PHYSICS — Average speed',[`Given: distance = ${d} m; time = ${time} s.`,`Choose average speed = total distance / total time.`,`Substitute: v = ${d}/${time} = ${fmt(v)} m/s.`],`${fmt(v)} m/s`,`Unit check: metres divided by seconds gives m/s.`)}
+ // Chemical equation balancing for simple formulae (no nested parentheses).
+ if(/->|→|⟶/.test(raw)&&/[A-Z]/.test(raw)){
+  let equation=raw.replace(/^\s*(?:balance(?:\s+the)?(?:\s+equation)?\s*)/i,'');let sides=equation.replace(/→|⟶|=/g,'->').split('->');if(sides.length===2){let L=sides[0].split('+').map(x=>x.trim()),R=sides[1].split('+').map(x=>x.trim());
+   const parse=f=>{let o={},re=/([A-Z][a-z]?)(\d*)/g,z,consumed='';while((z=re.exec(f))){o[z[1]]=(o[z[1]]||0)+Number(z[2]||1);consumed+=z[0]}return consumed===f?o:null};
+   let forms=[...L,...R],atoms=forms.map(parse),elements=[...new Set(atoms.filter(Boolean).flatMap(o=>Object.keys(o)))];
+   if(forms.length<=6&&atoms.every(Boolean)&&elements.length){let best=null,coeff=Array(forms.length).fill(1);
+    const valid=()=>elements.every(e=>L.reduce((s,_,i)=>s+(atoms[i][e]||0)*coeff[i],0)===R.reduce((s,_,i)=>s+(atoms[L.length+i][e]||0)*coeff[L.length+i],0));
+    let bestSum=Infinity;const tail=(idx,sum)=>{if(sum>=bestSum)return;if(idx===coeff.length){if(valid()){best=coeff.slice();bestSum=sum;}return}for(let k=1;k<=8;k++){coeff[idx]=k;tail(idx+1,sum+k)}};tail(0,0);
+    if(best){let g=best.reduce((a,b)=>{while(b){[a,b]=[b,a%b]}return a},best[0]);best=best.map(v=>v/g);}
+    if(best){const left=L.map((f,i)=>(best[i]===1?'':best[i])+f).join(' + '),right=R.map((f,i)=>(best[L.length+i]===1?'':best[L.length+i])+f).join(' + ');let counts=elements.map(e=>`${e}: ${L.reduce((s,_,i)=>s+(atoms[i][e]||0)*best[i],0)} atoms on each side`);return out('CHEMISTRY — Equation balancing',[`Start with: ${L.join(' + ')} → ${R.join(' + ')}.`,`Count atoms of each element on both sides.`,`Adjust whole-number coefficients; never change chemical subscripts.`,...counts,'Reason: chemical reactions conserve each type of atom.'],`${left} → ${right}`,'All element counts are equal on the reactant and product sides.')}
+   }
+  }
+ }
+ return null;
+}
+
+function reply(q){let t=q.toLowerCase().trim();if(t==='help'||t.includes('what can you do'))return 'I can answer selected built-in questions across science, maths, history, geography, technology, space, sports and general knowledge. I can calculate arithmetic and run quizzes. Try “capital of Japan”, “what is a black hole”, “start a geography quiz”, or “calculate (45+5)*3”.';
+if(t==='quiz'||t.includes('general knowledge question')){startQuiz('gk');return 'I opened a general knowledge quiz below. Choose an answer to begin!'}
+for(let cat of Object.keys(QUIZZES)){if(t.includes(cat+' quiz')||t.includes('quiz')&&t.includes(cat)){startQuiz(cat);return 'I opened your '+cat+' quiz below. Choose an answer!'}}
+let studySolution=solveStudyProblem(q);if(studySolution)return studySolution;
+let c=calc(t);if(c!==null)return 'Calculation result: '+c;
+// Conversational intent detection: normalize phrasing and compare meaningful words,
+// rather than requiring the user to type an exact stored keyword.
+const stopWords=new Set(['what','why','how','when','where','who','is','are','the','a','an','of','to','for','in','on','does','do','did','can','could','would','please','explain','tell','me','about','define','meaning','means','work','works']);
+const words=s=>s.toLowerCase().replace(/[^a-z0-9²³]+/g,' ').split(/\s+/).filter(w=>w&&!stopWords.has(w));
+const qWords=new Set(words(t));
+let found=null,bestScore=0;
+for(const item of KB){if(currentTopic!=='all'&&item.c!==currentTopic)continue;let score=0;for(const key of item.k){const kw=words(key);if(kw.length&&kw.every(w=>qWords.has(w)))score+=kw.length+2;else for(const w of kw)if(qWords.has(w))score+=1;}if(score>bestScore){bestScore=score;found=item;}}
+if(!found||bestScore===0){for(const item of KB){let score=0;for(const key of item.k){for(const w of words(key))if(qWords.has(w))score++;}if(score>bestScore){bestScore=score;found=item;}}}
+if(found&&bestScore>0){let answer=found.a; if(/\b(why|how|explain|derive|reason)\b/.test(t))answer='Let’s break it down.\n\n'+answer+'\n\nKey idea: identify the governing concept first, then connect it to the relevant rule or equation.';return answer;}
+if(/^(hi|hello|hey|hii|good morning|good afternoon|good evening)[!. ]*$/.test(t))return 'Hey! 👋 What are you thinking about today? You can ask me a question, discuss an idea, or work through a study problem together.';
+if(/\b(thanks|thank you|thx)\b/.test(t))return 'You’re welcome! Happy to help. What would you like to explore next?';
+if(/\b(bye|goodbye|see you)\b/.test(t))return 'See you! Keep exploring and asking questions. 👋';
+if(/\b(how are you|how is it going)\b/.test(t))return 'I’m running well and ready to help. What would you like to talk about?';
+if(/\b(joke|make me laugh)\b/.test(t))return 'Why did the physics book look so serious? It had too many problems. 😄';
+if(/\b(what can you do|help|capabilities)\b/.test(t))return 'I can have simple conversations, explain topics in my built-in knowledge, solve selected maths and science problems step by step, run quizzes, calculate expressions, and search Wikipedia when web search is ON. I will tell you when I do not know something instead of pretending.';
+if(/\b(explain more|tell me more|continue|go on)\b/.test(t)&&lastBotAnswer)return 'Sure — continuing from your previous question (“'+lastUserQuestion+'”):\n\n'+lastBotAnswer+'\n\nTell me which step or idea you want to explore more deeply.';
+if(/\b(your name|who are you)\b/.test(t))return 'I’m KhushGPT 6.0, a student-focused assistant. I can chat naturally for common situations and help with learning, but I’m not yet powered by a full large language model.';
+if(/\b(you understand|understand me|did you understand)\b/.test(t))return 'I try to interpret the meaning of your words, not only exact phrases. If I misunderstand, rephrase it or give me a little context and I’ll try again.';
+return 'I’m not confident I understood what you mean yet. Could you rephrase it in another way or add a little context? You can also turn ON “Search web” for a Wikipedia lookup. I won’t invent an answer when I’m unsure.'}
+async function searchInternet(query){
+ const panel=document.getElementById('webResults'),list=document.getElementById('webResultList');
+ panel.classList.add('show');list.textContent='Searching the web…';
+ const addLink=(parent,label,url)=>{const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;a.style.cssText='display:inline-block;margin:5px 10px 5px 0;color:var(--accent);overflow-wrap:anywhere';parent.append(a)};
+ const cleanText=s=>(s||'').replace(/<[^>]*>/g,' ').replace(/&amp;/g,'&').replace(/&quot;/g,'"').replace(/&#039;/g,"'").replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/\s+/g,' ').trim();
+ try{
+  const endpoint='https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch='+encodeURIComponent(query)+'&format=json&origin=*&srlimit=5&utf8=1';
+  const response=await fetch(endpoint,{headers:{'Accept':'application/json'}});
+  if(!response.ok)throw new Error('Search service returned '+response.status);
+  const data=await response.json(),hits=data?.query?.search||[];list.textContent='';
+  const broader=document.createElement('div');broader.style.marginBottom='10px';broader.textContent='Explore more sources:';addLink(broader,'Google','https://www.google.com/search?q='+encodeURIComponent(query));addLink(broader,'DuckDuckGo','https://duckduckgo.com/?q='+encodeURIComponent(query));list.append(broader);
+  if(!hits.length){const empty=document.createElement('p');empty.textContent='No matching Wikipedia pages found. Try a different search phrase.';list.append(empty);return 'I could not find a reliable matching answer for “'+query+'”. Try rephrasing the question or searching the wider web.'}
+  const best=hits[0],pageUrl='https://en.wikipedia.org/?curid='+best.pageid;
+  const extractUrl='https://en.wikipedia.org/w/api.php?action=query&prop=extracts&exintro=1&explaintext=1&exchars=1800&pageids='+best.pageid+'&format=json&origin=*';
+  let summary='';
+  try{
+   const er=await fetch(extractUrl,{headers:{'Accept':'application/json'}});
+   if(er.ok){const ed=await er.json();summary=cleanText(ed?.query?.pages?.[best.pageid]?.extract||'')}
+  }catch(_){}
+  if(!summary)summary=cleanText(best.snippet);
+  const chatParts=['ANSWER','',summary||('The best matching page is '+best.title+'.'),'', 'A LITTLE MORE ABOUT IT', '• Topic: '+best.title, '• Search phrase: '+query, '• This is a short overview; details may change and should be checked against current sources.', '', 'Source: Wikipedia'];
+  hits.forEach((hit,index)=>{const item=document.createElement('div');item.style.cssText='padding:9px 0;border-top:1px solid var(--line)';const title=document.createElement('strong');title.textContent=(index+1)+'. '+hit.title;item.append(title);const snippet=document.createElement('p');snippet.style.cssText='margin:4px 0;color:var(--muted);font-size:13px';snippet.textContent=cleanText(hit.snippet);item.append(snippet);addLink(item,'Open source','https://en.wikipedia.org/?curid='+hit.pageid);list.append(item)});
+  return chatParts.join('\n');
+ }catch(err){
+  list.textContent='Wikipedia search is temporarily unavailable. You can still use the wider web search links below.';
+  const links=document.createElement('div');addLink(links,'Google search','https://www.google.com/search?q='+encodeURIComponent(query));addLink(links,'DuckDuckGo search','https://duckduckgo.com/?q='+encodeURIComponent(query));list.append(links);
+  return 'I could not retrieve an answer because the online search service is unavailable. Please check your internet connection and try again.';
+ }
+}
+document.getElementById('webSearch').addEventListener('click',()=>{webMode=!webMode;const b=document.getElementById('webSearch');b.textContent='🌐 Search web: '+(webMode?'ON':'OFF');b.setAttribute('aria-pressed',String(webMode));document.getElementById('searchHint').textContent=webMode?'Your next message will search the internet.':'Normal offline chat is active.';});
+
+function isQuizCommand(q){
+ const t=q.toLowerCase().trim();
+ return t==='quiz'||t.includes('general knowledge question')||
+   Object.keys(QUIZZES).some(cat=>t.includes(cat+' quiz')||(t.includes('quiz')&&t.includes(cat)));
+}
+async function askAI(q){
+ if(aiBusy)return;
+ aiBusy=true;
+ const send=document.querySelector('.send');
+ send.disabled=true; send.textContent='Thinking…';
+ const typing='Thinking…';
+ addMessage(typing,'bot',false);
+ const typingNode=chat.lastElementChild;
+ try{
+  const messages=[...chat.querySelectorAll('.msg')]
+   .filter((node)=>node!==typingNode)
+   .slice(-24)
+   .map(node=>({role:node.classList.contains('user')?'user':'assistant',content:node.querySelector('.bubble').textContent}))
+   .filter(m=>m.content.trim());
+  const response=await fetch('/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({messages,topic:currentTopic})
+  });
+  const data=await response.json().catch(()=>({}));
+  if(!response.ok)throw new Error(data.error||('Server error '+response.status));
+  typingNode.querySelector('.bubble').textContent=data.answer||'I could not generate a response. Please try again.';
+  persist();
+  lastBotAnswer=data.answer||'';
+ }catch(err){
+  typingNode.querySelector('.bubble').textContent='AI connection problem: '+err.message+'\n\nCheck that the KhushGPT backend is deployed, your API key is configured on the server, and the server is running.';
+  persist();
+ }finally{
+  aiBusy=false;send.disabled=false;send.textContent='Send ➤';chat.scrollTop=chat.scrollHeight;
+ }
+}
+document.getElementById('form').addEventListener('submit',e=>{
+ e.preventDefault();let q=input.value.trim();if(!q||aiBusy)return;
+ addMessage(q,'user');input.value='';lastUserQuestion=q;
+ if(webMode){
+  searchInternet(q).then(answer=>{lastBotAnswer=answer;addMessage(answer,'bot')});
+ }else if(isQuizCommand(q)){
+  const answer=reply(q);lastBotAnswer=answer;addMessage(answer,'bot');
+ }else{
+  askAI(q);
+ }
+});
+
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{input.value=b.dataset.q;document.getElementById('form').requestSubmit()});
+document.querySelectorAll('[data-topic]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-topic]').forEach(x=>x.classList.remove('active'));b.classList.add('active');currentTopic=b.dataset.topic;addMessage('Topic filter set to '+(currentTopic==='all'?'all topics':currentTopic)+'. Ask me a question!','bot')});
+document.getElementById('clear').onclick=()=>{chat.innerHTML='';localStorage.removeItem(STORE);addMessage('Chat cleared. Welcome back!','bot')};
+document.getElementById('theme').onclick=()=>{document.body.classList.toggle('light');document.getElementById('theme').textContent=document.body.classList.contains('light')?'🌙':'☀️'};
+document.getElementById('export').onclick=()=>{let txt=[...chat.querySelectorAll('.msg')].map(x=>(x.classList.contains('user')?'You':'KhushGPT')+': '+x.querySelector('.bubble').textContent).join('\n\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download='KhushGPT-chat.txt';a.click();URL.revokeObjectURL(a.href)};
+restore();
+</script>
+</body></html>
